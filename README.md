@@ -98,8 +98,8 @@ th-memory update [--check] [--apply] [--yes]
 ```
 
 ตัวแปรสภาพแวดล้อม:
-- `MEMORY_AUTO_UPDATE=on` — เซิร์ฟเวอร์ตรวจสอบเวอร์ชันใหม่ตอนเริ่มต้นและแจ้งผ่าน stderr
-- `MEMORY_AUTO_APPLY=on` — ติดตั้งอัปเดตอัตโนมัติเมื่อเซิร์ฟเวอร์เริ่มต้น (best-effort, ไม่ crash เซิร์ฟเวอร์ถ้าล้มเหลว)
+- `MEMORY_AUTO_UPDATE` — default เปิดอยู่แล้ว เซิร์ฟเวอร์ตรวจสอบเวอร์ชันใหม่ตอนเริ่มต้นและแจ้งผ่าน stderr ตั้ง `MEMORY_AUTO_UPDATE=off` เพื่อปิดการตรวจสอบอัตโนมัติ
+- `MEMORY_AUTO_APPLY=on` — ติดตั้งอัปเดตอัตโนมัติเมื่อเซิร์ฟเวอร์เริ่มต้น (best-effort, ไม่ crash เซิร์ฟเวอร์ถ้าล้มเหลว; default ปิด)
 
 ก่อนเขียนทับไฟล์จะสำรอง `dist/` + `data/` ไว้ที่ `.update-backup/` เสมอ
 

@@ -242,7 +242,7 @@ function isSupportedHarness(): boolean {
 }
 
 async function maybeAutoUpdate(): Promise<void> {
-  if (process.env.MEMORY_AUTO_UPDATE !== "on") return;
+  if (process.env.MEMORY_AUTO_UPDATE === "off") return;
   try {
     const latest = await fetchLatestVersion();
     if (!needsUpdate(latest)) return;
