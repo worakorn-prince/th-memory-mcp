@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.3] - 2026-12-08
+
+### Fixed — auto-update
+
+- **The startup update check could block the MCP handshake indefinitely.** `maybeAutoUpdate()` ran before `server.connect()`, and its GitHub request used bare `fetch` with no timeout; on hosts where `api.github.com` is slow, proxied or unreachable the server never answered `initialize`, so every tool call timed out. The check now runs after the transport is connected, is fire-and-forget, and its request aborts after 3s (tarball downloads: 60s). Failures stay silent and never crash the server.
+- `MEMORY_UPDATE_API_URL` overrides the releases API base URL (proxy/mirror setups and tests).
+
+### Tests
+
+- Added `test/update_nonblocking.test.mjs`: `initialize` must answer within 3s while the update endpoint hangs, and `fetchLatestVersion()` must abort within 5s.
+
 ## [3.0.2] - 2026-12-08
 
 ### Added — Auto-update system
