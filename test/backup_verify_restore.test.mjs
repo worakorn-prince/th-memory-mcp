@@ -722,17 +722,34 @@ test("B3 staging: a killed encrypted backup never becomes the newest backup", as
   child.stderr.on("data", (c) => {
     childOut += c;
   });
-  const timer = setTimeout(() => {
-    try {
-      child.kill("SIGKILL");
-    } catch {
-      /* gone */
+  // Kill as soon as the hidden staging file appears: that is mid-VACUUM, before
+  // the verified copy can be promoted to `target`. A fixed delay races a fast
+  // CI disk (the child can promote the file and only then be killed before
+  // printing "backup: ok" — which is a complete backup, not a partial one).
+  let killedMidWrite = false;
+  const killDeadline = Date.now() + 30000;
+  while (Date.now() < killDeadline && child.exitCode === null) {
+    const staged = readdirSync(workDir).some((name) =>
+      name.startsWith(`.${basename(target)}.staging-`)
+    );
+    if (staged) {
+      killedMidWrite = true;
+      try {
+        child.kill("SIGKILL");
+      } catch {
+        /* gone */
+      }
+      break;
     }
-  }, 300);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
   await new Promise((resolve) => child.on("exit", resolve));
-  clearTimeout(timer);
   children.delete(child);
   const completed = childOut.includes("backup: ok");
+  assert.ok(
+    killedMidWrite || completed,
+    `the backup child neither staged a copy nor completed: ${childOut}`
+  );
 
   for (const name of readdirSync(workDir)) {
     if (name.includes(".staging-") || name.includes(".tmp-")) {
@@ -749,12 +766,18 @@ test("B3 staging: a killed encrypted backup never becomes the newest backup", as
   assert.doesNotMatch(text, /corrupt|failed verification/i);
 
   if (!completed) {
-    assert.equal(existsSync(target), false, "a killed backup must not appear at its target");
-    assert.match(
-      drill.stdout,
-      new RegExp(basename(real).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
-      `the drill must pick the real backup, not a staging file: ${text}`
-    );
+    if (existsSync(target)) {
+      // The kill can land in the tiny window after the atomic promotion. The
+      // file must then be a complete, verifiable backup — never a partial one.
+      const check = cli(["db", "verify-backup", target], live, encEnv);
+      assert.equal(check.status, 0, `a promoted backup must verify: ${check.stdout}${check.stderr}`);
+    } else {
+      assert.match(
+        drill.stdout,
+        new RegExp(basename(real).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+        `the drill must pick the real backup, not a staging file: ${text}`
+      );
+    }
   }
 });
 

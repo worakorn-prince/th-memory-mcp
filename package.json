@@ -67,6 +67,7 @@
     "zod": "^4.6.7"
   },
   "overrides": {
+    "cross-spawn": "^7.1.2",
     "hono": "^4.13.13",
     "fast-uri": "^3.1.9",
     "proxy-addr": "^2.0.8",
@@ -81,6 +82,7 @@
       "better-sqlite3-multiple-ciphers"
     ],
     "overrides": {
+      "cross-spawn": "^7.1.2",
       "hono": "^4.13.13",
       "fast-uri": "^3.1.9",
       "proxy-addr": "^2.0.8",
