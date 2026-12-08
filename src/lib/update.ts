@@ -9,8 +9,18 @@ import { pipeline } from "node:stream/promises";
 import { createWriteStream } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const REPO = "worakorn-prince/th-memory-mcp";
-const API_LATEST = `https://api.github.com/repos/${REPO}/releases/latest`;
+const DEFAULT_API_BASE =
+  "https://api.github.com/repos/worakorn-prince/th-memory-mcp/releases";
+
+// Read the override at call time (not import time) so tests can point the
+// releases API at a local server without a separate module instance.
+function releasesApiBase(): string {
+  return process.env.MEMORY_UPDATE_API_URL ?? DEFAULT_API_BASE;
+}
+
+function latestUrl(): string {
+  return `${releasesApiBase().replace(/\/+$/, "")}/latest`;
+}
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url))); // .../dist/lib/update.js -> repo root
 const DIST_DIR = join(ROOT, "dist");
@@ -37,8 +47,9 @@ export function currentVersion(): string {
 }
 
 export async function fetchLatestVersion(): Promise<string> {
-  const res = await fetch(API_LATEST, {
+  const res = await fetch(latestUrl(), {
     headers: { Accept: "application/vnd.github+json", "User-Agent": "th-memory-mcp" },
+    signal: AbortSignal.timeout(3000),
   });
   if (!res.ok) throw new Error(`GitHub releases API HTTP ${res.status}`);
   const json = (await res.json()) as { tag_name?: string };
@@ -47,7 +58,10 @@ export async function fetchLatestVersion(): Promise<string> {
 }
 
 export async function downloadTarball(url: string, outPath: string): Promise<void> {
-  const res = await fetch(url, { headers: { "User-Agent": "th-memory-mcp" } });
+  const res = await fetch(url, {
+    headers: { "User-Agent": "th-memory-mcp" },
+    signal: AbortSignal.timeout(60000),
+  });
   if (!res.ok) throw new Error(`download tarball HTTP ${res.status}`);
   if (!res.body) throw new Error("no response body");
   await pipeline(res.body as unknown as NodeJS.ReadableStream, createWriteStream(outPath));

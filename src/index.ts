@@ -277,10 +277,13 @@ async function main(): Promise<void> {
       "[th-memory-mcp] note: running outside OpenCode/Claude Code — auto-capture unavailable, MCP tools still work. See README 'Works with other harnesses'."
     );
   }
-  await maybeAutoUpdate();
   const transport = new StdioServerTransport();
   await server.connect(transport);
   console.error(`[th-memory-mcp] ready on stdio`);
+  // Fire-and-forget: the update check must never delay the handshake or crash
+  // the process when GitHub is unreachable. maybeAutoUpdate swallows failures
+  // internally; the extra catch guards against anything thrown outside its try.
+  void maybeAutoUpdate().catch(() => {});
 }
 
 main().catch((e) => {

@@ -100,6 +100,7 @@ th-memory update [--check] [--apply] [--yes]
 ตัวแปรสภาพแวดล้อม:
 - `MEMORY_AUTO_UPDATE` — default เปิดอยู่แล้ว เซิร์ฟเวอร์ตรวจสอบเวอร์ชันใหม่ตอนเริ่มต้นและแจ้งผ่าน stderr ตั้ง `MEMORY_AUTO_UPDATE=off` เพื่อปิดการตรวจสอบอัตโนมัติ
 - `MEMORY_AUTO_APPLY=on` — ติดตั้งอัปเดตอัตโนมัติเมื่อเซิร์ฟเวอร์เริ่มต้น (best-effort, ไม่ crash เซิร์ฟเวอร์ถ้าล้มเหลว; default ปิด)
+- การเช็กอัปเดตตอนเริ่มต้นเป็นแบบ non-blocking พร้อม timeout 3 วินาที จึงไม่ทำให้เซิร์ฟเวอร์ start ไม่ได้แม้เข้า GitHub ไม่ถึง
 
 ก่อนเขียนทับไฟล์จะสำรอง `dist/` + `data/` ไว้ที่ `.update-backup/` เสมอ
 
