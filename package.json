@@ -1,6 +1,6 @@
 {
   "name": "th-memory-mcp",
-  "version": "3.0.3",
+  "version": "3.0.4",
   "mcpName": "io.github.worakorn-prince/th-memory-mcp",
   "description": "Adaptive Memory MCP server - SQLite-backed memory for OpenCode",
   "author": "worakorn-prince",
@@ -26,6 +26,7 @@
     "LICENSE",
     "SECURITY.md",
     "setup/opencode.example.json",
+    "setup/opencode.npx.example.json",
     "setup/AGENTS.memory.example.md",
     "setup/CLAUDE_CODE_HOOKS.md",
     "setup/CODEX_SETUP.md",

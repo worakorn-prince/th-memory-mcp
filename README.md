@@ -88,22 +88,32 @@ grants, and an `audit_log`; `MEMORY_ENCRYPTION=on` encrypts the whole database (
 
 ## Auto-update
 
-ติดตั้งหรือตรวจสอบเวอร์ชันใหม่ได้โดยไม่ต้องลบติดตั้งใหม่ (in-place update):
+Install or check for a newer version without a full reinstall (in-place update):
 
 ```bash
-npm run update        # ตรวจสอบและติดตั้งเวอร์ชันใหม่จาก GitHub Releases (ถ้ามี)
-npm run update:check  # ตรวจสอบเวอร์ชันใหม่เฉย ๆ ไม่ติดตั้ง
-# หรือผ่าน CLI
-th-memory update [--check] [--apply] [--yes]
+npm run update        # check for and install a newer GitHub Release (if any)
+npm run update:check  # only check for a newer version, do not install
+# or through the CLI
+th-memory update [--check] [--apply] [--yes] [--force]
 ```
 
-ตัวแปรสภาพแวดล้อม:
-- `MEMORY_AUTO_UPDATE` — default เปิดอยู่แล้ว เซิร์ฟเวอร์ตรวจสอบเวอร์ชันใหม่ตอนเริ่มต้นและแจ้งผ่าน stderr ตั้ง `MEMORY_AUTO_UPDATE=off` เพื่อปิดการตรวจสอบอัตโนมัติ
-- `MEMORY_AUTO_APPLY=on` — ติดตั้งอัปเดตอัตโนมัติเมื่อเซิร์ฟเวอร์เริ่มต้น (best-effort, ไม่ crash เซิร์ฟเวอร์ถ้าล้มเหลว; default ปิด)
-- `MEMORY_UPDATE_API_URL` — override base URL ของ releases API (สำหรับ proxy/mirror หรือการทดสอบ)
-- การเช็กอัปเดตตอนเริ่มต้นเป็นแบบ non-blocking (fire-and-forget หลัง transport เชื่อมต่อแล้ว) พร้อม timeout 3 วินาที (tarball download 60 วินาที) จึงไม่ทำให้เซิร์ฟเวอร์ start ไม่ได้แม้เข้า GitHub ไม่ถึง; ความล้มเหลวจะเงียบและไม่ crash เซิร์ฟเวอร์
+`--force` applies the update even when dependencies changed (not recommended: the new dependencies are **not** installed, so a cold start may fail).
 
-ก่อนเขียนทับไฟล์จะสำรอง `dist/` + `data/` ไว้ที่ `.update-backup/` เสมอ
+Environment variables:
+- `MEMORY_AUTO_UPDATE` — enabled by default; the server checks for a newer version at startup and reports it on stderr. Set `MEMORY_AUTO_UPDATE=off` to disable the automatic check.
+- `MEMORY_AUTO_APPLY=on` — installs updates automatically at server startup (best-effort; the server never crashes if it fails; disabled by default).
+- `MEMORY_UPDATE_API_URL` — overrides the releases API base URL (for proxy/mirror setups and tests).
+- The startup check is non-blocking (fire-and-forget after the transport is connected) with a 3s timeout (tarball download: 60s), so the server always starts even when GitHub is unreachable; failures stay silent and never crash the server.
+
+Before overwriting files, `dist/` + `data/` are always backed up to `.update-backup/`.
+
+### In-place update vs `npm install -g`
+
+- In-place update copies only `dist/` and bumps the version in `package.json` — if a release changes dependencies (for example the native `better-sqlite3-multiple-ciphers`), the command **refuses** and tells you to run `npm install -g th-memory-mcp@latest` instead (use `--force` to override; dependencies are not installed and a cold start may fail).
+- The `dist/` swap is atomic: the new build is staged to `dist.updating`, the live tree is renamed to `dist.old`, then the staged tree is renamed in; a failure restores the previous `dist/` (rollback) instead of leaving a half-written install.
+- **Windows:** close any running MCP servers (opencode / Claude / Codex) before updating — a `dist/` tree that is held open makes the rename fail, and the error message tells you to close them and retry.
+- `MEMORY_AUTO_APPLY=on` is **best-effort**: when a release changes dependencies it does not install them; run `npm i -g th-memory-mcp@latest` yourself (the child process's error is shown on stderr).
+- Node's `fetch` **does not read `HTTPS_PROXY` by default** → behind a proxy the update check/apply fails silently; use `MEMORY_UPDATE_API_URL` to point at a mirror.
 
 ## License
 

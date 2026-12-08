@@ -36,6 +36,14 @@ setx MEMORY_DB_PATH "$PWD/data/memory.db"      # Windows (PowerShell)
   "mcp": { "memory": { "type": "local", "command": ["node", "<REPO>/dist/index.js"], "enabled": true, "environment": { "MEMORY_DB_PATH": "<REPO>/data/memory.db" } } } }
 ```
 
+**ผู้ใช้ npm (ไม่ clone repo):** ถ้าติดตั้งจาก npm (`npm i -g th-memory-mcp` หรือ `npx th-memory-mcp`) ให้ใช้บล็อกแบบไม่มี absolute path นี้แทน — เลือกทางใดทางหนึ่งเท่านั้น ([`../setup/opencode.npx.example.json`](../setup/opencode.npx.example.json)):
+
+```json
+{ "mcp": { "memory": { "type": "local", "command": ["npx", "-y", "th-memory-mcp"], "enabled": true } } }
+```
+
+เลือกทางใดทางหนึ่ง — repo clone ใช้ `<ABSOLUTE_PATH>` (จาก `setup/opencode.example.json`), ผู้ใช้ npm ใช้ `npx -y` (จาก `setup/opencode.npx.example.json`) และบน Windows ต้องแทน `~` ใน `MEMORY_DB_PATH` ด้วย path เต็ม (เช่น `C:/Users/<you>/.th-memory/memory.db`); `~` ใช้ได้บน macOS/Linux
+
 4. (Optional) เปิด auto-capture: deploy plugin แบบ dual-mode ลง **โฟลเดอร์** (OpenCode V2 auto-discover local plugin จากโฟลเดอร์เท่านั้น) — `src/plugin/learning-capture.ts` → `~/.config/opencode/plugins/learning-capture/index.ts`
 5. **Restart OpenCode** (config โหลดตอน start เท่านั้น) แล้วลองใช้: *"จำไว้ว่าฉันชอบใช้ pnpm"* → เปิด session ใหม่ → *"ฉันชอบ package manager อะไร?"*
 

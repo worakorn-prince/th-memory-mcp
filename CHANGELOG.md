@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.4] - 2026-12-09
+
+### Fixed — in-place update safety
+
+- **`th-memory update --apply` no longer breaks a dependency-changing release.** It compares the local and target `package.json` dependencies first; when they differ (for example the native `better-sqlite3-multiple-ciphers`), it refuses and tells you to run `npm install -g th-memory-mcp@<version>` instead of copying a `dist/` whose requires would fail with `MODULE_NOT_FOUND`. `--force` overrides the guard with a warning.
+- **The `dist/` swap is atomic and rolls back.** The new build is staged to `dist.updating`, the live tree is renamed to `dist.old`, then the staged tree is renamed in; a failure restores the previous `dist/` instead of leaving a half-written install. On Windows, close running MCP servers (opencode/Claude/Codex) first — the error message says so.
+- Auto-apply failures now surface the child's stderr (the actionable `npm install -g` line) instead of a bare exit code.
+
+### Docs
+
+- README / README.th / docs: dependency-changing releases must be installed with `npm install -g th-memory-mcp@latest`; `MEMORY_AUTO_APPLY=on` is best-effort only.
+- Added `setup/opencode.npx.example.json` — `npx -y th-memory-mcp` with no absolute paths for npm users.
+- Documented that Node's `fetch` does not read `HTTPS_PROXY` by default, so update checks fail silently behind a proxy; use `MEMORY_UPDATE_API_URL` for mirrors.
+
 ## [3.0.3] - 2026-12-08
 
 ### Fixed — auto-update

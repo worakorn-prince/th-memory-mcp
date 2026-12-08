@@ -52,6 +52,31 @@ setx MEMORY_DB_PATH "%CD%\data\memory.db"          # Windows
 [`setup/opencode.example.json`](setup/opencode.example.json) (หรือรัน `npm run quickstart`)
 กฎความจำตัวอย่าง: [`setup/AGENTS.memory.example.md`](setup/AGENTS.memory.example.md)
 
+## อัปเดตเวอร์ชัน (auto-update)
+
+ติดตั้งหรือตรวจสอบเวอร์ชันใหม่ได้โดยไม่ต้องลบติดตั้งใหม่ (in-place update):
+
+```bash
+npm run update        # ตรวจสอบและติดตั้งเวอร์ชันใหม่จาก GitHub Releases (ถ้ามี)
+npm run update:check  # ตรวจสอบเวอร์ชันใหม่เฉย ๆ ไม่ติดตั้ง
+# หรือผ่าน CLI
+th-memory update [--check] [--apply] [--yes] [--force]
+```
+
+- `MEMORY_AUTO_UPDATE` — ตรวจสอบเวอร์ชันใหม่ตอนเริ่มต้นและแจ้งผ่าน stderr (ตั้ง `off` เพื่อปิด)
+- `MEMORY_AUTO_APPLY=on` — ติดตั้งอัปเดตอัตโนมัติเมื่อเริ่มต้น (**best-effort**, default ปิด)
+- `MEMORY_UPDATE_API_URL` — override base URL ของ releases API (proxy/mirror หรือการทดสอบ)
+
+### In-place update กับ `npm install -g`
+
+- In-place update คัดลอกเฉพาะ `dist/` — ถ้า release เปลี่ยน dependencies (เช่น native `better-sqlite3-multiple-ciphers`) คำสั่งจะ**ปฏิเสธ**และแนะนำให้รัน `npm install -g th-memory-mcp@latest` แทน (ใช้ `--force` เพื่อฝืน พร้อมคำเตือน)
+- การสลับ `dist/` เป็นแบบ atomic + rollback: stage ไปที่ `dist.updating`, rename ของเดิมเป็น `dist.old`, rename ตัวใหม่เข้าไป; ถ้าล้มเหลวจะคืน `dist/` เดิม
+- **Windows:** ต้องปิด MCP server ที่รันอยู่ก่อนอัปเดต (opencode / Claude / Codex) — จะได้ error บอกให้ปิดก่อนแล้วลองใหม่
+- `--force` — apply แม้ dependencies เปลี่ยน (ไม่แนะนำ: dependencies จะไม่ถูกติดตั้งและ cold start อาจล้มเหลว)
+- `MEMORY_AUTO_APPLY=on` เป็น best-effort: ถ้า dependencies เปลี่ยนจะไม่ติดตั้งให้ ต้องรัน `npm i -g th-memory-mcp@latest` เอง
+- Node `fetch` **ไม่อ่าน `HTTPS_PROXY` โดยดีฟอลต์** → หลัง proxy การเช็ก/อัปเดตจะเงียบ ๆ ไม่ทำงาน; ใช้ `MEMORY_UPDATE_API_URL` ชี้ mirror ได้
+- ตรวจสอบว่ารันจาก npm (ไม่ใช่ repo clone) ให้ใช้ [`setup/opencode.npx.example.json`](setup/opencode.npx.example.json) (`npx -y th-memory-mcp`, ไม่มี absolute path)
+
 ## เอกสาร
 
 | หัวข้อ | ที่ไหน |

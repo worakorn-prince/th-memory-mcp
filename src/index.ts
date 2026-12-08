@@ -241,6 +241,14 @@ function isSupportedHarness(): boolean {
   return false;
 }
 
+function childStderrTail(e: unknown): string {
+  const stderr = (e as { stderr?: unknown } | null)?.stderr;
+  if (typeof stderr !== "string") return "";
+  const trimmed = stderr.trim();
+  if (!trimmed) return "";
+  return trimmed.length > 500 ? "..." + trimmed.slice(-500) : trimmed;
+}
+
 async function maybeAutoUpdate(): Promise<void> {
   if (process.env.MEMORY_AUTO_UPDATE === "off") return;
   try {
@@ -257,6 +265,7 @@ async function maybeAutoUpdate(): Promise<void> {
       if (existsSync(cliPath)) {
         execFileSync(process.execPath, [cliPath, "update", "--apply", "--yes"], {
           stdio: "pipe",
+          encoding: "utf8",
           timeout: 120000,
         });
         process.stderr.write(`[th-memory-mcp] auto-update applied: ${currentVersion()} -> ${latest}\n`);
@@ -264,7 +273,12 @@ async function maybeAutoUpdate(): Promise<void> {
         process.stderr.write(`[th-memory-mcp] dist/cli.js missing; run 'th-memory update --apply' manually.\n`);
       }
     } catch (e) {
-      process.stderr.write(`[th-memory-mcp] auto-update failed: ${e instanceof Error ? e.message : String(e)}\n`);
+      const message = e instanceof Error ? e.message : String(e);
+      const tail = childStderrTail(e);
+      process.stderr.write(
+        `[th-memory-mcp] auto-update failed: ${message}${tail ? ` (child stderr: ${tail})` : ""}\n`
+      );
+      process.stderr.write(`[th-memory-mcp] run 'npm install -g th-memory-mcp@${latest}' manually if this persists.\n`);
     }
   } catch {
     /* silently ignore update check failures */

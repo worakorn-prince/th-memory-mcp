@@ -37,6 +37,14 @@ setx MEMORY_DB_PATH "$PWD/data/memory.db"      # Windows (PowerShell)
   "mcp": { "memory": { "type": "local", "command": ["node", "<REPO>/dist/index.js"], "enabled": true, "environment": { "MEMORY_DB_PATH": "<REPO>/data/memory.db" } } } }
 ```
 
+**npm users (no clone):** if you installed from npm (`npm i -g th-memory-mcp` or `npx th-memory-mcp`), use this pathless block instead — pick one of the two, not both ([`../setup/opencode.npx.example.json`](../setup/opencode.npx.example.json)):
+
+```json
+{ "mcp": { "memory": { "type": "local", "command": ["npx", "-y", "th-memory-mcp"], "enabled": true } } }
+```
+
+Choose one: the repo-clone block uses `<ABSOLUTE_PATH>` (from `setup/opencode.example.json`); the npm block uses `npx -y` (from `setup/opencode.npx.example.json`). On Windows, replace `~` in `MEMORY_DB_PATH` with a full path (e.g. `C:/Users/<you>/.th-memory/memory.db`); `~` works on macOS/Linux.
+
 4. (Optional) Auto-capture: deploy the dual-mode plugin to a **directory** (OpenCode V2 only auto-discovers local plugins from a folder) — `src/plugin/learning-capture.ts` → `~/.config/opencode/plugins/learning-capture/index.ts`
 5. **Restart OpenCode** (config loads at startup only), then try: *"Remember that I prefer pnpm"* → new session → *"What package manager do I prefer?"*
 

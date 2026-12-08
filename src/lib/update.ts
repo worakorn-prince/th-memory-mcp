@@ -67,6 +67,26 @@ export async function downloadTarball(url: string, outPath: string): Promise<voi
   await pipeline(res.body as unknown as NodeJS.ReadableStream, createWriteStream(outPath));
 }
 
+export type PackageJson = {
+  dependencies?: Record<string, string>;
+  optionalDependencies?: Record<string, string>;
+};
+
+function depMap(pkg: PackageJson): Record<string, string> {
+  return { ...(pkg.dependencies ?? {}), ...(pkg.optionalDependencies ?? {}) };
+}
+
+export function depDrift(local: PackageJson, remote: PackageJson): string[] {
+  const localDeps = depMap(local);
+  const remoteDeps = depMap(remote);
+  const names = new Set([...Object.keys(localDeps), ...Object.keys(remoteDeps)]);
+  const drifted: string[] = [];
+  for (const name of names) {
+    if (localDeps[name] !== remoteDeps[name]) drifted.push(name);
+  }
+  return drifted.sort();
+}
+
 export function needsUpdate(latest: string): boolean {
   try {
     return gt(latest, currentVersion());

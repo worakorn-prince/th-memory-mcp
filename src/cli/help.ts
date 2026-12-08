@@ -47,7 +47,7 @@ Commands:
   auth <add-user|issue-token|list|revoke|backfill-interactions> [opts]  opt-in identity/token admin (MEMORY_AUTH)
   grant <add|remove|list> [opts]                    scope grants admin (MEMORY_AUTH)
   db <backup|rekey|verify-backup|restore|drill> [opts]  encryption admin: backup, rotate key, verify/restore
-  update [--check] [--apply] [--yes]            auto-update from GitHub Releases (in-place, no reinstall)
+  update [--check] [--apply] [--yes] [--force]  auto-update from GitHub Releases (in-place, no reinstall)
 
 Examples:
   th-memory remember --category coding_pref --key package_manager --value pnpm
@@ -152,13 +152,18 @@ export const COMMAND_HELP: Record<string, string> = {
   Exit codes: 0 ok · 2 refused (missing key/backup, same key, plaintext DB, existing target)
               · 1 failure or corrupt backup.
   No subcommand prints or echoes a key. Local admin: MEMORY_AUTH is not required.`,
-  update: `Usage: th-memory update [--check] [--apply] [--yes]
+  update: `Usage: th-memory update [--check] [--apply] [--yes] [--force]
 
   --check / --check-only   check for a new version without installing
   --apply                  download and install the latest version (in-place)
   --yes / -y               skip confirmation and apply automatically
+  --force                  apply even when the release changes dependencies
+                           (in-place update does NOT install them: prefer
+                           npm install -g th-memory-mcp@<latest>)
 
-  Backs up dist/ + data/ before replacing files. Restart the MCP server after updating.`,
+  Backs up dist/ + data/ before replacing files. Refuses when the target
+  release changes dependencies; install it with npm instead. Stops running
+  MCP servers (opencode/Claude/Codex) before swapping dist/ on Windows.`,
 };
 
 export function printHelp(cmd: string | undefined): void {
