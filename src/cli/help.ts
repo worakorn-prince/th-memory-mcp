@@ -18,6 +18,7 @@ export const COMMANDS = [
   "auth",
   "grant",
   "db",
+  "update",
 ];
 
 export const GLOBAL_HELP = `th-memory ${VERSION} - local memory CLI (zero-dep)
@@ -46,6 +47,7 @@ Commands:
   auth <add-user|issue-token|list|revoke|backfill-interactions> [opts]  opt-in identity/token admin (MEMORY_AUTH)
   grant <add|remove|list> [opts]                    scope grants admin (MEMORY_AUTH)
   db <backup|rekey|verify-backup|restore|drill> [opts]  encryption admin: backup, rotate key, verify/restore
+  update [--check] [--apply] [--yes]            auto-update from GitHub Releases (in-place, no reinstall)
 
 Examples:
   th-memory remember --category coding_pref --key package_manager --value pnpm
@@ -150,6 +152,13 @@ export const COMMAND_HELP: Record<string, string> = {
   Exit codes: 0 ok · 2 refused (missing key/backup, same key, plaintext DB, existing target)
               · 1 failure or corrupt backup.
   No subcommand prints or echoes a key. Local admin: MEMORY_AUTH is not required.`,
+  update: `Usage: th-memory update [--check] [--apply] [--yes]
+
+  --check / --check-only   check for a new version without installing
+  --apply                  download and install the latest version (in-place)
+  --yes / -y               skip confirmation and apply automatically
+
+  Backs up dist/ + data/ before replacing files. Restart the MCP server after updating.`,
 };
 
 export function printHelp(cmd: string | undefined): void {

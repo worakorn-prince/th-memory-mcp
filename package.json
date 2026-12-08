@@ -1,6 +1,6 @@
 {
   "name": "th-memory-mcp",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "mcpName": "io.github.worakorn-prince/th-memory-mcp",
   "description": "Adaptive Memory MCP server - SQLite-backed memory for OpenCode",
   "author": "worakorn-prince",
@@ -44,6 +44,8 @@
     "start": "node dist/index.js",
     "inspect": "npx @modelcontextprotocol/inspector node dist/index.js",
     "test": "npm run build && node scripts/run-tests.mjs --test-concurrency=1 test/*.test.mjs test/smoke.mjs",
+    "update": "node dist/cli.js update --apply --yes",
+    "update:check": "node dist/cli.js update --check",
     "distill": "node dist/distill.js",
     "scrub-secrets": "node dist/scrub-cli.js",
     "quickstart": "npm run build && node scripts/quickstart.mjs",

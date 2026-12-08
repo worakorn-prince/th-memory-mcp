@@ -25,13 +25,13 @@ agent before each task. Hybrid FTS5 + local vectors, Thai/English aware, no clou
 
 Measured with the internal harness on one machine, seed 42; profile normal = 20,000 memories / 5,000 queries. Each cell shows the latest three runs, oldest → newest.
 
-| metric | 2.5.1 | 3.0.0 | 3.0.1 |
-|---|---:|---:|---:|
-| insert throughput (mem/s) | 352.6 / 331.9 / 320.5 | 331.7 / 277.4 / 361.5 | 348.0 / 337.4 / 352.9 |
-| `retrieve` @20k (ms) | 103.9 / 106.2 / 90.3 | 75.8 / 87.2 / 82.2 | 76.7 / 74.4 / 73.5 |
-| `get_context` @20k (ms) | 102.5 / 116.5 / 86.2 | 70.3 / 70.7 / 80.5 | 70.5 / 68.5 / 69.5 |
-| `recall` p95 (ms) | 1.00 / 2.00 / 1.00 | 1.00 / 2.00 / 1.00 | 2.00 / 2.00 / 1.00 |
-| DB size (MB) | 101.1 / 101.1 / 101.1 | 101.1 / 101.3 / 100.7 | 100.7 / 100.7 / 100.7 |
+| metric | 2.5.1 | 3.0.0 | 3.0.1 | 3.0.2 |
+|---|---:|---:|---:|---:|
+| insert throughput (mem/s) | 352.6 / 331.9 / 320.5 | 331.7 / 277.4 / 361.5 | 348.0 / 337.4 / 352.9 | |
+| `retrieve` @20k (ms) | 103.9 / 106.2 / 90.3 | 75.8 / 87.2 / 82.2 | 76.7 / 74.4 / 73.5 | |
+| `get_context` @20k (ms) | 102.5 / 116.5 / 86.2 | 70.3 / 70.7 / 80.5 | 70.5 / 68.5 / 69.5 | |
+| `recall` p95 (ms) | 1.00 / 2.00 / 1.00 | 1.00 / 2.00 / 1.00 | 2.00 / 2.00 / 1.00 | |
+| DB size (MB) | 101.1 / 101.1 / 101.1 | 101.1 / 101.3 / 100.7 | 100.7 / 100.7 / 100.7 | |
 
 Observation: v3.0.x `retrieve` / `get_context` took ~68–87 ms vs ~86–116 ms for 2.5.1; peak RSS was higher (quick ~262–306 MB vs ~110–199 MB; normal ~432 MB vs ~113–203 MB). The auth/encryption modules and native `better-sqlite3-multiple-ciphers` coincide with the increase, but these runs do not isolate which component consumed the extra memory.
 
@@ -85,6 +85,23 @@ identity, a single role gate over all 16 tools, identity-derived scope isolation
 grants, and an `audit_log`; `MEMORY_ENCRYPTION=on` encrypts the whole database (SQLCipher via
 `better-sqlite3-multiple-ciphers`) and adds `db rekey`, `db verify-backup`, `db restore` and
 `db drill`. Details, threat model and residual risks: [`SECURITY.md`](SECURITY.md).
+
+## Auto-update
+
+ติดตั้งหรือตรวจสอบเวอร์ชันใหม่ได้โดยไม่ต้องลบติดตั้งใหม่ (in-place update):
+
+```bash
+npm run update        # ตรวจสอบและติดตั้งเวอร์ชันใหม่จาก GitHub Releases (ถ้ามี)
+npm run update:check  # ตรวจสอบเวอร์ชันใหม่เฉย ๆ ไม่ติดตั้ง
+# หรือผ่าน CLI
+th-memory update [--check] [--apply] [--yes]
+```
+
+ตัวแปรสภาพแวดล้อม:
+- `MEMORY_AUTO_UPDATE=on` — เซิร์ฟเวอร์ตรวจสอบเวอร์ชันใหม่ตอนเริ่มต้นและแจ้งผ่าน stderr
+- `MEMORY_AUTO_APPLY=on` — ติดตั้งอัปเดตอัตโนมัติเมื่อเซิร์ฟเวอร์เริ่มต้น (best-effort, ไม่ crash เซิร์ฟเวอร์ถ้าล้มเหลว)
+
+ก่อนเขียนทับไฟล์จะสำรอง `dist/` + `data/` ไว้ที่ `.update-backup/` เสมอ
 
 ## License
 

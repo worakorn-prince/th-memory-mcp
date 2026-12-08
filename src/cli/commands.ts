@@ -8,6 +8,7 @@ import { runRemember } from "./commands/remember.js";
 import { runAuth } from "./commands/auth.js";
 import { runDb } from "./commands/db.js";
 import { runGrant } from "./commands/grant.js";
+import { runUpdate } from "./commands/update.js";
 import { runThaiDict } from "./commands/thai-dict.js";
 import { fail, type Globals } from "./commands/shared.js";
 
@@ -113,6 +114,10 @@ function parseArgv(argv: string[]): Parsed {
     "--highlight",
     "--include-interactions",
     "--apply",
+    "--check",
+    "--check-only",
+    "--yes",
+    "--y",
     "--force",
   ]);
   let j = 0;
@@ -227,6 +232,8 @@ export async function runCli(argv: string[]): Promise<number> {
       return runGrant(opts, pos, g);
     case "db":
       return runDb(opts, pos, g);
+    case "update":
+      return runUpdate(opts, g);
     default:
       fail(`unknown command "${cmd}" (see --help)`, g.json);
   }

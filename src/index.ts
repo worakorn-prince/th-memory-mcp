@@ -26,6 +26,11 @@ import { updateMemoryInput, updateMemoryHandler } from "./tools/update_memory.js
 import { importMemoryInput, importMemoryHandler } from "./tools/import_memory.js";
 import { extractMemoriesInput, extractMemoriesHandler } from "./tools/extract_memories.js";
 import { VERSION } from "./lib/config.js";
+import { currentVersion, fetchLatestVersion, needsUpdate } from "./lib/update.js";
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { join, dirname } from "node:path";
 import { resolveIdentity, setIdentity } from "./auth/identity.js";
 import { withAuth } from "./auth/guard.js";
 
@@ -236,12 +241,43 @@ function isSupportedHarness(): boolean {
   return false;
 }
 
+async function maybeAutoUpdate(): Promise<void> {
+  if (process.env.MEMORY_AUTO_UPDATE !== "on") return;
+  try {
+    const latest = await fetchLatestVersion();
+    if (!needsUpdate(latest)) return;
+    process.stderr.write(`[th-memory-mcp] update available: ${currentVersion()} -> ${latest}\n`);
+    if (process.env.MEMORY_AUTO_APPLY !== "on") {
+      process.stderr.write(`[th-memory-mcp] run 'th-memory update --apply' to install.\n`);
+      return;
+    }
+    // Best-effort in-place update via the installed CLI; never throws to the caller.
+    try {
+      const cliPath = join(dirname(fileURLToPath(import.meta.url)), "dist", "cli.js");
+      if (existsSync(cliPath)) {
+        execFileSync(process.execPath, [cliPath, "update", "--apply", "--yes"], {
+          stdio: "pipe",
+          timeout: 120000,
+        });
+        process.stderr.write(`[th-memory-mcp] auto-update applied: ${currentVersion()} -> ${latest}\n`);
+      } else {
+        process.stderr.write(`[th-memory-mcp] dist/cli.js missing; run 'th-memory update --apply' manually.\n`);
+      }
+    } catch (e) {
+      process.stderr.write(`[th-memory-mcp] auto-update failed: ${e instanceof Error ? e.message : String(e)}\n`);
+    }
+  } catch {
+    /* silently ignore update check failures */
+  }
+}
+
 async function main(): Promise<void> {
   if (!isSupportedHarness()) {
     console.error(
       "[th-memory-mcp] note: running outside OpenCode/Claude Code — auto-capture unavailable, MCP tools still work. See README 'Works with other harnesses'."
     );
   }
+  await maybeAutoUpdate();
   const transport = new StdioServerTransport();
   await server.connect(transport);
   console.error(`[th-memory-mcp] ready on stdio`);

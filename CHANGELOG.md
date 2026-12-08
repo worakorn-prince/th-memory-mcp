@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.2] - 2026-12-08
+
+### Added — Auto-update system
+- **`th-memory update [--check] [--apply] [--yes]`** — ตรวจสอบและติดตั้งเวอร์ชันใหม่จาก GitHub Releases ได้ทันทีโดยไม่ต้องลบติดตั้งใหม่ (in-place update)
+- **`MEMORY_AUTO_UPDATE=on`** — เซิร์ฟเวอร์ตรวจสอบเวอร์ชันใหม่ตอนเริ่มต้นและแจ้งผ่าน stderr
+- **`MEMORY_AUTO_APPLY=on`** — ติดตั้งอัปเดตอัตโนมัติเมื่อเซิร์ฟเวอร์เริ่มต้น (best-effort, ไม่ crash เซิร์ฟเวอร์ถ้าล้มเหลว)
+- ก่อนเขียนทับไฟล์จะสำรอง `dist/` + `data/` ไว้ที่ `.update-backup/` เสมอ
+- เพิ่ม npm script `npm run update` และ `npm run update:check`
+
 ## [3.0.1] - 2026-11-16
 
 Security & reliability hardening for the 3.0.0 auth/encryption release. **No breaking changes**; every fix is either internal or an additive CLI/env surface.
